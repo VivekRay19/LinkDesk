@@ -1,0 +1,35 @@
+# LinkDesk .gitignore
+
+# Generated preflight reports (excluded from version control)
+tools/hardware-preflight/reports/
+*.json
+*.md
+!docs/
+!tools/hardware-preflight/*.md
+!tools/hardware-preflight/*.ps1
+!tools/hardware-preflight/schemas/
+
+# Build outputs
+target/
+*.exe
+*.dll
+*.pdb
+
+# IDE/Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Rust
+Cargo.lock
+
+# Node
+node_modules/
+
+# Tauri
+.tauri/
