@@ -1,0 +1,284 @@
+{
+  "SchemaVersion": "1.0.0",
+  "ScriptVersion": "1.0.1",
+  "CollectionTimestamp": "2027-01-02T10:00:00-08:00",
+  "DeviceLabel": "HP-NoBluetooth",
+  "Os": {
+    "Edition": "Windows 11 Pro",
+    "Version": "10.0.22631",
+    "BuildNumber": "22631",
+    "Architecture": "64-bit",
+    "BuildLab": "22631.1.amd64fre.ni_release.230506-1500",
+    "InstallDate": "2023-10-15T14:30:00-07:00",
+    "Manufacturer": "HP",
+    "Model": "Victus 15-fb0xxx",
+    "SystemType": "x64-based PC",
+    "TotalPhysicalMemoryGB": 16
+  },
+  "CpuMemory": {
+    "Cpu": {
+      "Name": "Intel(R) Core(TM) i5-12500H",
+      "Manufacturer": "GenuineIntel",
+      "CoreCount": 12,
+      "LogicalProcessorCount": 16,
+      "MaxClockSpeedMHz": 4500,
+      "Architecture": "64",
+      "L2CacheSizeKB": 12288,
+      "L3CacheSizeKB": 18432,
+      "SocketCount": 1
+    },
+    "Memory": {
+      "TotalPhysicalMemoryGB": 16,
+      "ModuleCount": 2,
+      "Modules": [
+        {
+          "CapacityGB": 8,
+          "SpeedMHz": 4800,
+          "Manufacturer": "Samsung",
+          "PartNumber": "M425R2GA3BB0-CWM",
+          "FormFactor": 12
+        },
+        {
+          "CapacityGB": 8,
+          "SpeedMHz": 4800,
+          "Manufacturer": "Samsung",
+          "PartNumber": "M425R2GA3BB0-CWM",
+          "FormFactor": 12
+        }
+      ]
+    }
+  },
+  "Displays": [
+    {
+      "Name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "AdapterRAM": 6144,
+      "DriverVersion": "31.0.15.4633",
+      "DriverDate": "2024-01-15",
+      "VideoProcessor": "NVIDIA GeForce RTX 4050",
+      "VideoModeDescription": "1920 x 1080 x 4294967296 colors",
+      "CurrentHorizontalResolution": 1920,
+      "CurrentVerticalResolution": 1080,
+      "CurrentRefreshRate": 144,
+      "CurrentBitsPerPixel": 32,
+      "AdapterDACType": "Internal",
+      "VideoArchitecture": 5,
+      "VideoMemoryType": 2,
+      "Type": "VideoController"
+    },
+    {
+      "DpiInfo": {
+        "LogicalDpi": 96,
+        "DpiScalingPercent": 100
+      },
+      "Type": "DpiInfo"
+    }
+  ],
+  "Wifi": {
+    "Adapters": [
+      {
+        "Name": "Wi-Fi",
+        "InterfaceDescription": "Intel Wi-Fi 6E AX211 160MHz",
+        "InterfaceGuid": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "Status": "Up",
+        "LinkSpeedMbps": "866 Mbps",
+        "MediaConnectionState": "Connected"
+      }
+    ],
+    "DriverInfo": {
+      "Driver": "Intel Wi-Fi 6E AX211 160MHz",
+      "Version": "23.10.0.3",
+      "Date": "12/15/2023",
+      "Radio types supported": "802.11a 802.11b 802.11g 802.11n 802.11ac 802.11ax",
+      "Wi-Fi Direct Supported": "Yes"
+    },
+    "Interfaces": [
+      {
+        "Name": "Wi-Fi",
+        "Description": "Intel Wi-Fi 6E AX211 160MHz",
+        "State": "connected",
+        "SSID": "CollegeWiFi",
+        "Signal": "80%",
+        "Radio type": "802.11ax",
+        "Authentication": "WPA2-Personal",
+        "Cipher": "CCMP"
+      }
+    ],
+    "CurrentConnection": {
+      "SSID": "CollegeWiFi",
+      "Signal": "80%",
+      "Channel": "36",
+      "Radio type": "802.11ax",
+      "Authentication": "WPA2-Personal",
+      "Cipher": "CCMP"
+    },
+    "Capabilities": "Wi-Fi Direct Supported : Yes\nMiracast Supported : Yes",
+    "Profiles": [
+      "CollegeWiFi"
+    ],
+    "AdvancedProperties": []
+  },
+  "Bluetooth": {
+    "Adapters": [],
+    "Radios": [],
+    "ServiceStatus": {
+      "Name": "bthserv",
+      "DisplayName": "Bluetooth Support Service",
+      "Status": "Stopped",
+      "StartType": "Manual"
+    },
+    "SupportService": null,
+    "IsEnabled": false
+  },
+  "Network": {
+    "Interfaces": [
+      {
+        "Name": "Wi-Fi",
+        "InterfaceDescription": "Intel Wi-Fi 6E AX211 160MHz",
+        "InterfaceGuid": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "Status": "Up",
+        "LinkSpeedMbps": "866 Mbps",
+        "MediaType": "Wireless",
+        "PhysicalMediaType": "802.11",
+        "IfIndex": "12",
+        "Virtual": "False",
+        "IPv4Addresses": [
+          {
+            "IPAddress": "192.168.1.105",
+            "PrefixLength": 24
+          }
+        ],
+        "IPv6Addresses": [
+          {
+            "IPAddress": "fe80::a1b2:c3d4:e5f6:7890",
+            "PrefixLength": 64
+          }
+        ],
+        "DnsServers": [
+          "192.168.1.1",
+          "8.8.8.8"
+        ],
+        "DefaultGateway": [
+          "192.168.1.1"
+        ]
+      },
+      {
+        "Name": "Ethernet",
+        "InterfaceDescription": "Realtek PCIe GbE Family Controller",
+        "InterfaceGuid": "b2c3d4e5-f6a7-8901-bcde-f23456789012",
+        "Status": "Disconnected",
+        "LinkSpeedMbps": "1 Gbps",
+        "MediaType": "Ethernet",
+        "PhysicalMediaType": "Ethernet",
+        "IfIndex": "14",
+        "Virtual": "False",
+        "IPv4Addresses": [],
+        "IPv6Addresses": [],
+        "DnsServers": [],
+        "DefaultGateway": []
+      }
+    ],
+    "ConnectionProfiles": [
+      {
+        "Name": "CollegeWiFi",
+        "InterfaceAlias": "Wi-Fi",
+        "NetworkCategory": "Public",
+        "IPv4Connectivity": "Internet",
+        "IPv6Connectivity": "NoTraffic",
+        "NetworkAuthenticationType": "WPA2"
+      }
+    ]
+  },
+  "Firewall": {
+    "Profiles": [
+      {
+        "Name": "Domain",
+        "Enabled": true,
+        "DefaultInboundAction": "Block",
+        "DefaultOutboundAction": "Allow",
+        "NotifyOnListen": true,
+        "AllowUnicastResponseToMulticast": true
+      },
+      {
+        "Name": "Private",
+        "Enabled": true,
+        "DefaultInboundAction": "Block",
+        "DefaultOutboundAction": "Allow",
+        "NotifyOnListen": true,
+        "AllowUnicastResponseToMulticast": true
+      },
+      {
+        "Name": "Public",
+        "Enabled": true,
+        "DefaultInboundAction": "Block",
+        "DefaultOutboundAction": "Allow",
+        "NotifyOnListen": true,
+        "AllowUnicastResponseToMulticast": true
+      }
+    ]
+  },
+  "DevelopmentEnvironment": {
+    "Git": {
+      "Version": "git version 2.43.0.windows.1",
+      "UserName": "vivekray"
+    },
+    "Rust": {
+      "RustcVersion": "rustc 1.75.0",
+      "CargoVersion": "cargo 1.75.0"
+    },
+    "Node": {
+      "Version": "v20.10.0",
+      "NpmVersion": "10.2.3"
+    },
+    "WindowsSDK": {
+      "KitsRoot": "C:\\Program Files (x86)\\Windows Kits\\10\\",
+      "Versions": [
+        "10.0.22621.0"
+      ]
+    },
+    "VisualStudio": null,
+    "WebView2": {
+      "Version": "120.0.2210.144"
+    },
+    "TauriCLI": {
+      "Version": "tauri-cli 2.0.0"
+    }
+  },
+  "PreliminaryAssessment": {
+    "WifiLan": {
+      "Status": "DETECTED",
+      "Details": [
+        "Wi-Fi adapters detected: 1"
+      ]
+    },
+    "ManualIp": {
+      "Status": "DETECTED",
+      "Details": [
+        "Manual IP entry is always available as fallback"
+      ]
+    },
+    "Bluetooth": {
+      "Status": "NOT_DETECTED",
+      "Details": []
+    },
+    "WifiDirect": {
+      "Status": "DETECTED",
+      "Details": [
+        "Wi-Fi Direct supported per netsh wirelesscapabilities"
+      ]
+    },
+    "MobileHotspot": {
+      "Status": "DETECTED",
+      "Details": [
+        "Manual Mobile Hotspot activation available via Windows Settings. Programmatic control requires wiFiControl restricted capability (MSIX)."
+      ]
+    },
+    "Ethernet": {
+      "Status": "DETECTED",
+      "Details": [
+        "Ethernet adapter(s) detected: 1"
+      ]
+    },
+    "MissingDrivers": []
+  },
+  "Diagnostics": []
+}

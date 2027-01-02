@@ -79,7 +79,7 @@
 | Firewall Profiles Active | [ ] Domain  [ ] Private  [ ] Public |
 | IPv4 Connectivity | |
 
-### 1.6 Development Environment
+### 1.7 Development Environment
 
 | Tool | Version |
 |--------|---------|
@@ -93,7 +93,7 @@
 | WebView2 Runtime | |
 | Tauri CLI | |
 
-### 1.7 Preliminary Assessment (from report)
+### 1.8 Preliminary Assessment (from report)
 
 | Transport | Status | Notes |
 |-----------|--------|-------|
@@ -105,14 +105,13 @@
 | Ethernet | | |
 | Missing Drivers/Info | | |
 
-### 1.8 Hardware Validation Questions (HP Victus)
+### 1.9 Hardware Validation Questions (HP Victus)
 
 | Question | Answer |
 |----------|--------|
 | Does `netsh wlan show wirelesscapabilities` show "Wi-Fi Direct Supported: Yes"? | [ ] Yes  [ ] No  [ ] Unknown |
 | Does `WFDOpenHandle` succeed in normal PowerShell? | [ ] Yes  [ ] No  [ ] Not tested |
 | Does `WFDOpenHandle` succeed in elevated PowerShell? | [ ] Yes  [ ] No  [ ] Not tested |
-| Does `netsh wlan show wirelesscapabilities` show "Wi-Fi Direct Supported: Yes"? | [ ] Yes  [ ] No  [ ] Unknown |
 | Does Bluetooth service (bthserv) show as Running? | [ ] Yes  [ ] No |
 | Does `RfcommServiceProvider::CreateAsync` work in unpackaged PowerShell? | [ ] Yes  [ ] No  [ ] Not tested |
 | Does `RfcommDeviceService::FromIdAsync` return RFCOMM services? | [ ] Yes  [ ] No  [ ] Not tested |
@@ -192,7 +191,7 @@
 | Firewall Profiles Active | [ ] Domain  [ ] Private  [ ] Public |
 | IPv4 Connectivity | |
 
-### 2.6 Development Environment
+### 2.7 Development Environment
 
 | Tool | Version |
 |--------|---------|
@@ -206,7 +205,7 @@
 | WebView2 Runtime | |
 | Tauri CLI | |
 
-### 2.7 Preliminary Assessment (from report)
+### 2.8 Preliminary Assessment (from report)
 
 | Transport | Status | Notes |
 |-----------|--------|-------|
@@ -218,14 +217,13 @@
 | Ethernet | | |
 | Missing Drivers/Info | | |
 
-### 2.8 Hardware Validation Questions (Acer Swift Go)
+### 2.9 Hardware Validation Questions (Acer Swift Go)
 
 | Question | Answer |
 |----------|--------|
 | Does `netsh wlan show wirelesscapabilities` show "Wi-Fi Direct Supported: Yes"? | [ ] Yes  [ ] No  [ ] Unknown |
 | Does `WFDOpenHandle` succeed in normal PowerShell? | [ ] Yes  [ ] No  [ ] Not tested |
 | Does `WFDOpenHandle` succeed in elevated PowerShell? | [ ] Yes  [ ] No  [ ] Not tested |
-| Does `netsh wlan show wirelesscapabilities` show "Wi-Fi Direct Supported: Yes"? | [ ] Yes  [ ] No  [ ] Unknown |
 | Does Bluetooth service (bthserv) show as Running? | [ ] Yes  [ ] No |
 | Does `RfcommServiceProvider::CreateAsync` work in unpackaged PowerShell? | [ ] Yes  [ ] No  [ ] Not tested |
 | Does `RfcommDeviceService::FromIdAsync` return RFCOMM services? | [ ] Yes  [ ] No  [ ] Not tested |
@@ -265,12 +263,6 @@
 | Manual Mobile Hotspot | | | [ ] Test C on both |
 | Ethernet Fallback | | | [ ] Test E on both |
 | Wi-Fi LAN | | | [ ] Test D on both |
-
-### 3.4 Capabilities Present on Only One Laptop
-
-| Capability | Present On | Missing On | Impact |
-|------------|------------|------------|--------|
-| | | | |
 
 ---
 
@@ -372,7 +364,7 @@
 
 ---
 
-## 5. Summary & Next Steps
+## 6. Summary & Next Steps
 
 ### Summary of Findings
 

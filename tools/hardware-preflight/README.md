@@ -13,11 +13,10 @@ tools/hardware-preflight/
 ├── Collect-LinkDeskPreflight.ps1       # Main collection script
 ├── Compare-LinkDeskPreflight.ps1       # Report comparison script
 ├── schemas/
-│   └── linkdesk-preflight.schema.json  # JSON schema for validation
-├── README.md                            # This file
+│   └── linkdesk-preflight.schema.json  # JSON schema for report structure
+├── README.md                           # This file
 ├── HARDWARE_PREFLIGHT_GUIDE.md         # Detailed usage guide
-├── HARDWARE_PREFLIGHT_RESULTS_TEMPLATE.md  # Results recording template
-└── README.md                           # This file
+└── HARDWARE_PREFLIGHT_RESULTS_TEMPLATE.md  # Results recording template
 ```
 
 ## Requirements
@@ -26,7 +25,7 @@ tools/hardware-preflight/
 - **Windows 11** (target OS)
 - No external PowerShell modules required
 - No external dependencies, paid APIs, or internet access required
-- No administrator privileges required (some commands may request elevation; see guide)
+- No administrator privileges required (some commands may provide more data when run elevated)
 
 ## Files Included
 
@@ -34,7 +33,7 @@ tools/hardware-preflight/
 |------|---------|
 | `Collect-LinkDeskPreflight.ps1` | Main collection script - run on each laptop |
 | `Compare-LinkDeskPreflight.ps1` | Comparison script - compares two JSON reports |
-| `schemas/linkdesk-preflight.schema.json` | JSON Schema for report validation |
+| `schemas/linkdesk-preflight.schema.json` | JSON Schema defining report structure |
 | `README.md` | This file |
 | `HARDWARE_PREFLIGHT_GUIDE.md` | Detailed usage guide |
 | `HARDWARE_PREFLIGHT_RESULTS_TEMPLATE.md` | Template for recording results |
@@ -46,19 +45,27 @@ tools/hardware-preflight/
 | **OS** | Edition, version, build, architecture, manufacturer, model, memory |
 | **CPU/Memory** | Name, cores, logical processors, clock speed, memory modules |
 | **Displays** | Adapter names, driver versions, resolutions, DPI scaling |
-| **Wi-Fi** | Adapters, drivers, current connection, capabilities, interfaces |
-| **Bluetooth** | Adapters, radios, services, pairing status |
+| **Wi-Fi** | Adapters, drivers, current connection (SSID only), capabilities, interfaces |
+| **Bluetooth** | Adapters, radios, services, enabled state |
 | **Network** | Interfaces, IP config, DNS, gateways, connection profiles |
 | **Firewall** | Profile states (domain/private/public) |
 | **Dev Environment** | Git, Rust, Node.js, Windows SDK, Visual Studio, WebView2, Tauri CLI |
 
-## What Is NOT Collected
+## What Is NOT Collected (Privacy)
 
 - ❌ Wi-Fi passwords or saved credentials
 - ❌ Personal user information (emails, tokens, keys)
+- ❌ Registered Windows user name
+- ❌ BIOS serial number
+- ❌ MAC addresses (all network adapters)
+- ❌ BSSID (Wi-Fi access point MAC)
+- ❌ Full PnP hardware identifiers (PNPDeviceID, HardwareID, InstanceId)
+- ❌ Saved Wi-Fi profile lists (only profile names collected)
 - ❌ Browser history, cookies, or application data
 - ❌ File contents or directory listings
 - ❌ Keystrokes or input events
+
+IP address information is collected for network interface configuration analysis. This includes IPv4/IPv6 addresses, prefix lengths, DNS servers, and default gateways. If this is a concern, the collection script can be modified to exclude IP details.
 
 ## Files Generated
 
@@ -118,7 +125,7 @@ cd D:\Projects\LinkDesk\tools\hardware-preflight
 
 | File | Description |
 |------|-------------|
-| `LinkDesk_Preflight_<Label>_<timestamp>.json` | Machine-readable report (validated against schema) |
+| `LinkDesk_Preflight_<Label>_<timestamp>.json` | Machine-readable report (matches schema structure) |
 | `LinkDesk_Preflight_<Label>_<timestamp>.md` | Human-readable Markdown report |
 | `LinkDesk_Hardware_Comparison.md` | Side-by-side comparison of two reports |
 
@@ -128,9 +135,12 @@ cd D:\Projects\LinkDesk\tools\hardware-preflight
 - ✅ **No credentials collected** (no passwords, tokens, emails)
 - ✅ **No network scanning** or active probing
 - ✅ **No internet required** (fully offline)
-- ✅ **No admin required** (some commands may prompt for elevation)
+- ✅ **No admin required** (some commands may provide more data when elevated)
 - ✅ **No system modifications** (read-only WMI/CIM/registry/netsh)
 - ✅ **College Wi-Fi safe** (passive inventory only)
+- ✅ **MAC addresses excluded** from all network adapter reporting
+- ✅ **BSSID excluded** from Wi-Fi connection reporting
+- ✅ **Unique hardware identifiers excluded** (PNPDeviceID, InstanceId, SerialNumber)
 
 ## What This Toolkit Does NOT Do
 
@@ -157,7 +167,7 @@ The implementation gate requires **both Test A and Test B to pass on BOTH laptop
 
 ## Known Limitations
 
-1. **Privilege requirements**: Some commands (e.g., `netsh wlan show wirelesscapabilities`, `WFDOpenHandle`) may require elevation. The script works without admin but some data may be unavailable.
+1. **Privilege requirements**: Some commands (e.g., `netsh wlan show wirelesscapabilities`) may provide more data when run elevated. The script works without admin but some data may be unavailable.
 2. **Wi-Fi Direct**: Native WFD APIs (`wlanapi.h`) require Windows Pairing first. WinRT APIs require MSIX packaging.
 2. **Bluetooth RFCOMM**: Unpackaged desktop apps can access RFCOMM, but behavior must be validated on target hardware.
 3. **Mobile Hotspot**: Programmatic control requires `wiFiControl` restricted capability (MSIX + mobile operator approval). M0 uses manual activation only.

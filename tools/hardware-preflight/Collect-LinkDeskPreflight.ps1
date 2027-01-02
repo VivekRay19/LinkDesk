@@ -39,7 +39,7 @@ param(
 )
 
 # Script version
-$ScriptVersion = "1.0.0"
+$ScriptVersion = "1.0.1"
 $SchemaVersion = "1.0.0"
 
 # Global error collection
@@ -90,9 +90,9 @@ function Safe-InvokeCommand {
     }
     catch {
         $errorMsg = $_.Exception.Message
-        $fullMsg = "$ErrorMessage: $errorMsg"
+        $fullMsg = "$($ErrorMessage): $errorMsg"
         Write-WarningMessage $fullMsg
-        Add-Diagnostic -Level "Error" -Message "$DiagnosticContext: $errorMsg"
+        Add-Diagnostic -Level "Error" -Message "$($DiagnosticContext): $errorMsg"
         return $null
     }
 }
@@ -111,7 +111,7 @@ function Safe-GetCommandOutput {
     catch {
         $errorMsg = $_.Exception.Message
         Write-WarningMessage "Command failed: $Command - $errorMsg"
-        Add-Diagnostic -Level "Error" -Message "$DiagnosticContext: $errorMsg"
+        Add-Diagnostic -Level "Error" -Message "$($DiagnosticContext): $errorMsg"
         return $null
     }
 }
@@ -137,21 +137,61 @@ function Get-JsonSafeValue {
 Write-ProgressMessage "Starting LinkDesk Hardware Preflight Collection v$ScriptVersion"
 Write-ProgressMessage "Device Label: $DeviceLabel"
 
-# Initialize output structure
+# Initialize output structure with ALL nested objects pre-initialized
 $OutputJson = @{
     SchemaVersion = $SchemaVersion
     ScriptVersion = $ScriptVersion
     CollectionTimestamp = (Get-Date -Format 'yyyy-MM-ddTHH:mm:sszzz')
     DeviceLabel = $DeviceLabel
     Os = @{}
-    CpuMemory = @{}
-    Displays = @{}
-    Wifi = @{}
-    Bluetooth = @{}
-    Network = @{}
-    Firewall = @{}
-    DevelopmentEnvironment = @{}
-    PreliminaryAssessment = @{}
+    CpuMemory = @{
+        Cpu = @{}
+        Memory = @{
+            Modules = @()
+        }
+    }
+    Displays = @()
+    Wifi = @{
+        Adapters = @()
+        DriverInfo = @{}
+        Interfaces = @()
+        CurrentConnection = @{}
+        Capabilities = @{}
+        Profiles = @()
+        AdvancedProperties = @()
+    }
+    Bluetooth = @{
+        Adapters = @()
+        Radios = @()
+        ServiceStatus = @{}
+        SupportService = @{}
+        IsEnabled = $false
+    }
+    Network = @{
+        Interfaces = @()
+        ConnectionProfiles = @()
+    }
+    Firewall = @{
+        Profiles = @()
+    }
+    DevelopmentEnvironment = @{
+        Git = @{}
+        Rust = @{}
+        Node = @{}
+        WindowsSDK = @{}
+        VisualStudio = $null
+        WebView2 = @{}
+        TauriCLI = @{}
+    }
+    PreliminaryAssessment = @{
+        WifiLan = @{ Status = "UNKNOWN"; Details = @() }
+        ManualIp = @{ Status = "UNKNOWN"; Details = @() }
+        Bluetooth = @{ Status = "UNKNOWN"; Details = @() }
+        WifiDirect = @{ Status = "UNKNOWN"; Details = @() }
+        MobileHotspot = @{ Status = "UNKNOWN"; Details = @() }
+        Ethernet = @{ Status = "UNKNOWN"; Details = @() }
+        MissingDrivers = @()
+    }
     Diagnostics = @()
 }
 
@@ -183,19 +223,24 @@ try {
     $csInfo = Get-CimInstance -ClassName Win32_ComputerSystem -ErrorAction Stop
     $biosInfo = Get-CimInstance -ClassName Win32_BIOS -ErrorAction Stop
 
+    $installDate = $null
+    if ($osInfo.InstallDate) { $installDate = $osInfo.InstallDate.ToString("yyyy-MM-ddTHH:mm:sszzz") }
+    $totalMemGB = $null
+    if ($csInfo.TotalPhysicalMemory) { $totalMemGB = [math]::Round($csInfo.TotalPhysicalMemory / 1GB, 2) }
+
     $osData = @{
         Edition = (Get-JsonSafeValue $osInfo.Caption)
         Version = (Get-JsonSafeValue $osInfo.Version)
         BuildNumber = (Get-JsonSafeValue $osInfo.BuildNumber)
         Architecture = (Get-JsonSafeValue $osInfo.OSArchitecture)
         BuildLab = (Get-JsonSafeValue $osInfo.BuildLabEx)
-        InstallDate = (if ($osInfo.InstallDate) { $osInfo.InstallDate.ToString("yyyy-MM-ddTHH:mm:sszzz") } else { $null })
-        RegisteredUser = (Get-JsonSafeValue $osInfo.RegisteredUser)
-        SerialNumber = (Get-JsonSafeValue $biosInfo.SerialNumber)
+        InstallDate = $installDate
+        # Privacy: Do not collect RegisteredUser (personal account info)
+        # Privacy: Do not collect BIOS SerialNumber (unique identifier)
         Manufacturer = (Get-JsonSafeValue $csInfo.Manufacturer)
         Model = (Get-JsonSafeValue $csInfo.Model)
         SystemType = (Get-JsonSafeValue $csInfo.SystemType)
-        TotalPhysicalMemoryGB = (if ($csInfo.TotalPhysicalMemory) { [math]::Round($csInfo.TotalPhysicalMemory / 1GB, 2) } else { $null })
+        TotalPhysicalMemoryGB = $totalMemGB
     }
 
     $OutputJson.Os = $osData
@@ -203,11 +248,11 @@ try {
     $md = "## Operating System`n`n"
     $md += "| Property | Value |`n|---|---|`n"
     foreach ($key in $osData.Keys) {
-        $value = if ($null -eq $osData[$key]) { "N/A" } else { $osData[$key].ToString() }
+        $value = "N/A"
+        if ($null -ne $osData[$key]) { $value = $osData[$key].ToString() }
         $OutputMarkdown += "| $($key) | $value |`n"
     }
-    $OutputMarkdown += "`n"
-    $OutputMarkdown += "`n"
+    $OutputMarkdown += "`n`n"
 }
 catch {
     Write-ErrorMessage "Failed to collect OS information: $($_.Exception.Message)"
@@ -225,20 +270,30 @@ try {
     $cpuInfo = Get-CimInstance -ClassName Win32_Processor -ErrorAction Stop
     $memInfo = Get-CimInstance -ClassName Win32_PhysicalMemory -ErrorAction Stop
 
+    # Handle multiple CPUs (take first for summary, but note count)
+    $cpu = $cpuInfo
+    if ($cpuInfo -is [array]) { $cpu = $cpuInfo[0] }
+    $socketCount = 1
+    if ($cpuInfo -is [array]) { $socketCount = $cpuInfo.Count }
+
     $cpuData = @{
-        Name = (Get-JsonSafeValue $cpuInfo.Name)
-        Manufacturer = (Get-JsonSafeValue $cpuInfo.Manufacturer)
-        CoreCount = (Get-JsonSafeValue $cpuInfo.NumberOfCores)
-        LogicalProcessorCount = (Get-JsonSafeValue $cpuInfo.NumberOfLogicalProcessors)
-        MaxClockSpeedMHz = (Get-JsonSafeValue $cpuInfo.MaxClockSpeed)
-        Architecture = (Get-JsonSafeValue $cpuInfo.AddressWidth)
-        L2CacheSizeKB = (Get-JsonSafeValue $cpuInfo.L2CacheSize)
-        L3CacheSizeKB = (Get-JsonSafeValue $cpuInfo.L3CacheSize)
+        Name = (Get-JsonSafeValue $cpu.Name)
+        Manufacturer = (Get-JsonSafeValue $cpu.Manufacturer)
+        CoreCount = (Get-JsonSafeValue $cpu.NumberOfCores)
+        LogicalProcessorCount = (Get-JsonSafeValue $cpu.NumberOfLogicalProcessors)
+        MaxClockSpeedMHz = (Get-JsonSafeValue $cpu.MaxClockSpeed)
+        Architecture = (Get-JsonSafeValue $cpu.AddressWidth)
+        L2CacheSizeKB = (Get-JsonSafeValue $cpu.L2CacheSize)
+        L3CacheSizeKB = (Get-JsonSafeValue $cpu.L3CacheSize)
+        SocketCount = $socketCount
     }
 
     $totalMemoryBytes = ($memInfo | Measure-Object -Property Capacity -Sum).Sum
+    $totalMemGB = $null
+    if ($totalMemoryBytes) { $totalMemGB = [math]::Round($totalMemoryBytes / 1GB, 2) }
+
     $memoryData = @{
-        TotalPhysicalMemoryGB = (if ($totalMemoryBytes) { [math]::Round($totalMemoryBytes / 1GB, 2) } else { $null })
+        TotalPhysicalMemoryGB = $totalMemGB
         ModuleCount = $memInfo.Count
         Modules = @()
     }
@@ -253,15 +308,14 @@ try {
         }
     }
 
-    $OutputJson.CpuMemory = @{
-        Cpu = $cpuData
-        Memory = $memoryData
-    }
+    $OutputJson.CpuMemory.Cpu = $cpuData
+    $OutputJson.CpuMemory.Memory = $memoryData
 
     $md = "## CPU`n`n"
     $md += "| Property | Value |`n|---|---|`n"
     foreach ($key in $cpuData.Keys) {
-        $value = if ($null -eq $cpuData[$key]) { "N/A" } else { $cpuData[$key].ToString() }
+        $value = "N/A"
+        if ($null -ne $cpuData[$key]) { $value = $cpuData[$key].ToString() }
         $OutputMarkdown += "| $($key) | $($value) |`n"
     }
     $OutputMarkdown += "`n`n"
@@ -270,7 +324,8 @@ try {
     $OutputMarkdown += "| Property | Value |`n|---|---|`n"
     foreach ($key in $memoryData.Keys) {
         if ($key -eq "Modules") { continue }
-        $value = if ($null -eq $memoryData[$key]) { "N/A" } else { $memoryData[$key].ToString() }
+        $value = "N/A"
+        if ($null -ne $memoryData[$key]) { $value = $memoryData[$key].ToString() }
         $OutputMarkdown += "| $($key) | $($value) |`n"
     }
     $OutputMarkdown += "`n`n"
@@ -301,12 +356,14 @@ try {
     $displayAdapters = Get-CimInstance -ClassName Win32_VideoController -ErrorAction Stop
     $monitors = Get-CimInstance -ClassName Win32_DesktopMonitor -ErrorAction SilentlyContinue
 
-    $displayData = @()
+    $displayList = @()
 
     foreach ($adapter in $displayAdapters) {
+        $adapterRAM = $null
+        if ($adapter.AdapterRAM) { $adapterRAM = [math]::Round($adapter.AdapterRAM / 1MB, 0) }
         $adapterInfo = @{
             Name = (Get-JsonSafeValue $adapter.Name)
-            AdapterRAM = (if ($_.AdapterRAM) { [math]::Round($_.AdapterRAM / 1MB, 0) } else { $null })
+            AdapterRAM = $adapterRAM
             DriverVersion = (Get-JsonSafeValue $adapter.DriverVersion)
             DriverDate = (Get-JsonSafeValue $adapter.DriverDate)
             VideoProcessor = (Get-JsonSafeValue $adapter.VideoProcessor)
@@ -318,8 +375,9 @@ try {
             AdapterDACType = (Get-JsonSafeValue $adapter.AdapterDACType)
             VideoArchitecture = (Get-JsonSafeValue $adapter.VideoArchitecture)
             VideoMemoryType = (Get-JsonSafeValue $adapter.VideoMemoryType)
+            Type = "VideoController"
         }
-        $OutputJson.Displays += $adapterInfo
+        $displayList += $adapterInfo
     }
 
     if ($monitors) {
@@ -331,29 +389,30 @@ try {
                 DeviceID = (Get-JsonSafeValue $monitor.DeviceID)
                 PNPDeviceID = (Get-JsonSafeValue $monitor.PNPDeviceID)
                 Availability = (Get-JsonSafeValue $monitor.Availability)
+                Type = "DesktopMonitor"
             }
-            $OutputJson.Displays += $monitorInfo
+            $displayList += $monitorInfo
         }
     }
 
-    $OutputJson.Displays = @()
-    # Note: PowerShell arrays need special handling for JSON serialization
-    # We'll just add the data to the JSON object
+    $OutputJson.Displays = $displayList
+
+    # DPI Information
+    try {
+        $dpiProp = Get-ItemProperty -Path "HKCU:\Control Panel\Desktop" -Name "LogPixels" -ErrorAction SilentlyContinue
+        $dpiScalingProp = Get-ItemProperty -Path "HKCU:\Control Panel\Desktop\WindowMetrics" -Name "AppliedDPI" -ErrorAction SilentlyContinue
+        $dpiInfo = @{
+            LogicalDpi = if ($dpiProp) { $dpiProp.LogPixels } else { $null }
+            DpiScalingPercent = if ($dpiScalingProp) { $dpiScalingProp.AppliedDPI } else { $null }
+        }
+        $OutputJson.Displays += @{ DpiInfo = $dpiInfo; Type = "DpiInfo" }
+    }
+    catch {
+        Write-WarningMessage "Could not retrieve DPI information"
+    }
 }
 catch {
     Write-ErrorMessage "Failed to collect display information: $($_.Exception.Message)"
-}
-
-# DPI Information
-try {
-    $dpiInfo = @{
-        LogicalDpi = (Get-ItemProperty -Path "HKCU:\Control Panel\Desktop" -Name "LogPixels" -ErrorAction SilentlyContinue).LogPixels
-        DpiScalingPercent = (Get-ItemProperty -Path "HKCU:\Control Panel\Desktop\WindowMetrics" -Name "AppliedDPI" -ErrorAction SilentlyContinue).AppliedDPI
-    }
-    $OutputJson.Displays += @{ DpiInfo = $dpiInfo }
-}
-catch {
-    Write-WarningMessage "Could not retrieve DPI information"
 }
 
 #=============================================================================
@@ -362,23 +421,18 @@ catch {
 
 Write-ProgressMessage "Collecting Wi-Fi Information..."
 
-$wifiData = @{
-    Adapters = @()
-    CurrentConnection = @{}
-    Interfaces = @()
-    WirelessCapabilities = @{}
-}
-
 try {
-    # Wi-Fi adapters
-    $wifiAdapters = Get-NetAdapter -PhysicalMediaType 802.11 -ErrorAction SilentlyContinue
+    # Wi-Fi adapters - filter by PhysicalMediaType property after retrieval
+    $allAdapters = Get-NetAdapter -ErrorAction SilentlyContinue
+    $wifiAdapters = $allAdapters | Where-Object { $_.PhysicalMediaType -eq 'Native 802.11' -or $_.PhysicalMediaType -eq '802.11' }
     if ($wifiAdapters) {
         foreach ($adapter in $wifiAdapters) {
             $adapterInfo = @{
                 Name = (Get-JsonSafeValue $adapter.Name)
                 InterfaceDescription = (Get-JsonSafeValue $adapter.InterfaceDescription)
                 InterfaceGuid = (Get-JsonSafeValue $adapter.InterfaceGuid)
-                MacAddress = (Get-JsonSafeValue $adapter.MacAddress)
+                # Privacy: Do not collect MAC address (unique identifier)
+                # MacAddress = (Get-JsonSafeValue $adapter.MacAddress)
                 Status = (Get-JsonSafeValue $adapter.Status)
                 LinkSpeedMbps = (Get-JsonSafeValue $adapter.LinkSpeed)
                 MediaConnectionState = (Get-JsonSafeValue $adapter.MediaConnectionState)
@@ -417,14 +471,8 @@ try {
         $OutputJson.Wifi.Interfaces += $ifaceInfo
     }
 
-    # Current connection
-    $netshProfile = netsh wlan show profiles 2>$null
-    if ($LASTEXITCODE -eq 0 -and $netshProfile) {
-        $OutputJson.Wifi.Profiles = $netshProfile
-    }
-
-    # Current connection details
-    $netshCurrent = netsh wlan show interfaces 2>$null | Where-Object { $_ -match "^\s*(SSID|BSSID|Signal|Channel|Radio type|Authentication|Cipher|Physical address)\s*:\s*(.+)$" }
+    # Current connection details (without BSSID for privacy)
+    $netshCurrent = netsh wlan show interfaces 2>$null | Where-Object { $_ -match "^\s*(SSID|Signal|Channel|Radio type|Authentication|Cipher)\s*:\s*(.+)$" }
     if ($netshCurrent) {
         $currentConn = @{}
         foreach ($line in $netshCurrent) {
@@ -441,6 +489,13 @@ try {
     $wlanCaps = netsh wlan show wirelesscapabilities 2>$null
     if ($LASTEXITCODE -eq 0 -and $wlanCaps) {
         $OutputJson.Wifi.Capabilities = $wlanCaps
+    }
+
+    # Wi-Fi profiles (names only, no passwords)
+    $netshProfile = netsh wlan show profiles 2>$null
+    if ($LASTEXITCODE -eq 0 -and $netshProfile) {
+        $profileNames = $netshProfile | Where-Object { $_ -match "^\s*Profile\s*:\s*(.+)$" } | ForEach-Object { $matches[1].Trim() }
+        $OutputJson.Wifi.Profiles = $profileNames
     }
 
     # Network configuration
@@ -487,7 +542,8 @@ try {
 
     # Wireless capabilities via Get-NetAdapterAdvancedProperty
     try {
-        $wifiAdapters = Get-NetAdapter -PhysicalMediaType 802.11 -ErrorAction SilentlyContinue
+        $allAdapters = Get-NetAdapter -ErrorAction SilentlyContinue
+        $wifiAdapters = $allAdapters | Where-Object { $_.PhysicalMediaType -eq 'Native 802.11' -or $_.PhysicalMediaType -eq '802.11' }
         foreach ($adapter in $wifiAdapters) {
             $advancedProps = Get-NetAdapterAdvancedProperty -Name $adapter.Name -ErrorAction SilentlyContinue
             if ($advancedProps) {
@@ -523,26 +579,21 @@ catch {
 Write-ProgressMessage "Collecting Bluetooth Information..."
 
 try {
-    $bluetoothData = @{
-        Adapters = @()
-        Services = @()
-        IsEnabled = $false
-    }
-
-    # Bluetooth adapter info
+    # Bluetooth adapter info via PnP
     $btAdapters = Get-CimInstance -ClassName Win32_PnPEntity -Filter "ClassGuid = '{e0cbf06c-cd8b-4647-b8a4-2c0a3b6e8e3d}'" -ErrorAction SilentlyContinue
     if ($btAdapters) {
         foreach ($adapter in $btAdapters) {
             $adapterInfo = @{
-                Name = (Get-JsonSafeValue $_.Name)
-                DeviceID = (Get-JsonSafeValue $_.DeviceID)
-                PNPDeviceID = (Get-JsonSafeValue $_.PNPDeviceID)
-                Status = (Get-JsonSafeValue $_.Status)
-                ClassGuid = (Get-JsonSafeValue $_.ClassGuid)
-                Manufacturer = (Get-JsonSafeValue $_.Manufacturer)
-                Description = (Get-JsonSafeValue $_.Description)
-                HardwareID = (Get-JsonSafeValue $_.HardwareID)
-                CompatibleIDs = (Get-JsonSafeValue $_.CompatibleIDs)
+                Name = (Get-JsonSafeValue $adapter.Name)
+                DeviceID = (Get-JsonSafeValue $adapter.DeviceID)
+                # Privacy: Do not collect full PNPDeviceID/HardwareID/CompatibleIDs (unique identifiers)
+                # PNPDeviceID = (Get-JsonSafeValue $adapter.PNPDeviceID)
+                Status = (Get-JsonSafeValue $adapter.Status)
+                ClassGuid = (Get-JsonSafeValue $adapter.ClassGuid)
+                Manufacturer = (Get-JsonSafeValue $adapter.Manufacturer)
+                Description = (Get-JsonSafeValue $adapter.Description)
+                # HardwareID = (Get-JsonSafeValue $adapter.HardwareID)
+                # CompatibleIDs = (Get-JsonSafeValue $adapter.CompatibleIDs)
             }
             $OutputJson.Bluetooth.Adapters += $adapterInfo
         }
@@ -557,6 +608,7 @@ try {
             Status = $btServices.Status
             StartType = $btServices.StartType
         }
+        # Service running doesn't guarantee radio is on
         $OutputJson.Bluetooth.IsEnabled = ($btServices.Status -eq 'Running')
     }
 
@@ -591,8 +643,12 @@ try {
         }
     }
 
-    # Determine if Bluetooth appears enabled
-    $OutputJson.Bluetooth.IsEnabled = ($OutputJson.Bluetooth.IsEnabled -or $OutputJson.Bluetooth.Radios.Count -gt 0)
+    # Determine if Bluetooth appears enabled: service running OR radios present with OK status
+    $radioEnabled = $false
+    if ($OutputJson.Bluetooth.Radios.Count -gt 0) {
+        $radioEnabled = ($OutputJson.Bluetooth.Radios | Where-Object { $_.Status -eq "OK" }).Count -gt 0
+    }
+    $OutputJson.Bluetooth.IsEnabled = ($OutputJson.Bluetooth.IsEnabled -or $radioEnabled)
 }
 catch {
     Write-ErrorMessage "Failed to collect Bluetooth information: $($_.Exception.Message)"
@@ -612,7 +668,8 @@ try {
             Name = (Get-JsonSafeValue $iface.Name)
             InterfaceDescription = (Get-JsonSafeValue $iface.InterfaceDescription)
             InterfaceGuid = (Get-JsonSafeValue $iface.InterfaceGuid)
-            MacAddress = (Get-JsonSafeValue $iface.MacAddress)
+            # Privacy: Do not collect MAC address
+            # MacAddress = (Get-JsonSafeValue $iface.MacAddress)
             Status = (Get-JsonSafeValue $iface.Status)
             LinkSpeedMbps = (Get-JsonSafeValue $iface.LinkSpeed)
             MediaType = (Get-JsonSafeValue $iface.MediaType)
@@ -621,40 +678,6 @@ try {
             Virtual = (Get-JsonSafeValue $iface.Virtual)
         }
         $OutputJson.Network.Interfaces += $ifaceInfo
-    }
-
-    # IP Configuration
-    $ipConfigs = Get-NetIPConfiguration -ErrorAction SilentlyContinue
-    foreach ($config in $ipConfigs) {
-        $ipConfigInfo = @{
-            InterfaceAlias = (Get-JsonSafeValue $config.InterfaceAlias)
-            InterfaceIndex = (Get-JsonSafeValue $config.InterfaceIndex)
-            IPv4Addresses = @()
-            IPv6Addresses = @()
-            DnsServers = @()
-            DefaultGateway = @()
-        }
-        if ($config.IPv4Address) {
-            foreach ($ip in $config.IPv4Address) {
-                $OutputJson.Network.Interfaces[-1].IPv4Addresses += @{
-                    IPAddress = $ip.IPAddress
-                    PrefixLength = $ip.PrefixLength
-                }
-            }
-        }
-        if ($config.IPv6Address) {
-            foreach ($ip in $config.IPv6Address) {
-                $OutputJson.Network.Interfaces[-1].IPv6Addresses += @{
-                    IPAddress = $ip.IPAddress
-                    PrefixLength = $ip.PrefixLength
-                }
-            }
-        }
-        if ($config.DNSServer) {
-            foreach ($dns in $config.DNSServer) {
-                $OutputJson.Network.Interfaces[-1].DnsServers += $dns.ServerAddresses
-            }
-        }
     }
 
     # Firewall profiles
@@ -694,22 +717,11 @@ catch {
 
 Write-ProgressMessage "Collecting Development Environment Information..."
 
-$devEnv = @{
-    Git = @{}
-    Rust = @{}
-    Node = @{}
-    WindowsSDK = @{}
-    VisualStudio = @{}
-    WebView2 = @{}
-    TauriCLI = @{}
-}
-
 # Git
 if (Test-CommandAvailable "git") {
     $gitVersion = git --version 2>$null
     $OutputJson.DevelopmentEnvironment.Git.Version = (Get-JsonSafeValue $gitVersion)
     $gitUserName = git config user.name 2>$null
-    $gitUserEmail = git config user.email 2>$null
     $OutputJson.DevelopmentEnvironment.Git.UserName = (Get-JsonSafeValue $gitUserName)
     # Do not store email for privacy
 }
@@ -756,7 +768,7 @@ $vsWhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.e
 if (Test-Path $vsWhere) {
     $vsInstances = & $vsWhere -legacy -prerelease -format json 2>$null | ConvertFrom-Json
     if ($vsInstances) {
-        $OutputJson.DevelopmentEnvironment.VisualStudio = $vsInstances | Select-Object instanceId, installationName, installationPath, installationVersion, productName, productVersion | ConvertTo-Json
+        $OutputJson.DevelopmentEnvironment.VisualStudio = $vsInstances | Select-Object instanceId, installationName, installationPath, installationVersion, productName, productVersion | ConvertTo-Json -Depth 2
     }
 }
 
@@ -779,49 +791,11 @@ if (Test-CommandAvailable "tauri") {
     $OutputJson.DevelopmentEnvironment.TauriCLI.Version = (Get-JsonSafeValue $tauriVersion)
 }
 
-$OutputJson.DevelopmentEnvironment = @{
-    Git = $OutputJson.DevelopmentEnvironment.Git
-    Rust = $OutputJson.DevelopmentEnvironment.Rust
-    Node = $OutputJson.DevelopmentEnvironment.Node
-    WindowsSDK = $OutputJson.DevelopmentEnvironment.WindowsSDK
-    VisualStudio = $OutputJson.DevelopmentEnvironment.VisualStudio
-    WebView2 = $OutputJson.DevelopmentEnvironment.WebView2
-    TauriCLI = $OutputJson.DevelopmentEnvironment.TauriCLI
-}
-
 #=============================================================================
 # H. PRELIMINARY COMPATIBILITY ASSESSMENT
 #=============================================================================
 
 Write-ProgressMessage "Generating Preliminary Compatibility Assessment..."
-
-$assessment = @{
-    WifiLan = @{
-        Status = "UNKNOWN"
-        Details = @()
-    }
-    ManualIp = @{
-        Status = "UNKNOWN"
-        Details = @()
-    }
-    Bluetooth = @{
-        Status = "UNKNOWN"
-        Details = @()
-    }
-    WifiDirect = @{
-        Status = "UNKNOWN"
-        Details = @()
-    }
-    MobileHotspot = @{
-        Status = "UNKNOWN"
-        Details = @()
-    }
-    Ethernet = @{
-        Status = "UNKNOWN"
-        Details = @()
-    }
-    MissingDrivers = @()
-}
 
 # Wi-Fi LAN
 if ($OutputJson.Wifi.Adapters.Count -gt 0) {
@@ -868,8 +842,11 @@ else {
 $OutputJson.PreliminaryAssessment.MobileHotspot.Status = "DETECTED"
 $OutputJson.PreliminaryAssessment.MobileHotspot.Details += "Manual Mobile Hotspot activation available via Windows Settings. Programmatic control requires wiFiControl restricted capability (MSIX)."
 
-# Ethernet
-$ethernetAdapters = $OutputJson.Network.Interfaces | Where-Object { $_.PhysicalMediaType -eq "Ethernet" -or $_.MediaType -eq "Ethernet" }
+# Ethernet - filter out virtual adapters
+$ethernetAdapters = $OutputJson.Network.Interfaces | Where-Object { 
+    ($_.PhysicalMediaType -eq "Ethernet" -or $_.MediaType -eq "Ethernet") -and 
+    ($_.Virtual -ne "True" -and $_.Virtual -ne $true)
+}
 if ($ethernetAdapters.Count -gt 0) {
     $OutputJson.PreliminaryAssessment.Ethernet.Status = "DETECTED"
     $OutputJson.PreliminaryAssessment.Ethernet.Details += "Ethernet adapter(s) detected: $($ethernetAdapters.Count)"
@@ -881,16 +858,6 @@ else {
 # Missing drivers / info
 if (-not (Test-Path "HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e972-e325-11ce-bfc1-08002be10318}")) {
     $OutputJson.PreliminaryAssessment.MissingDrivers += "Network adapter class registry key not found"
-}
-
-$OutputJson.PreliminaryAssessment = @{
-    WifiLan = $OutputJson.PreliminaryAssessment.WifiLan
-    ManualIp = $OutputJson.PreliminaryAssessment.ManualIp
-    Bluetooth = $OutputJson.PreliminaryAssessment.Bluetooth
-    WifiDirect = $OutputJson.PreliminaryAssessment.WifiDirect
-    MobileHotspot = $OutputJson.PreliminaryAssessment.MobileHotspot
-    Ethernet = $OutputJson.PreliminaryAssessment.Ethernet
-    MissingDrivers = $OutputJson.PreliminaryAssessment.MissingDrivers
 }
 
 #=============================================================================
@@ -931,16 +898,15 @@ $markdown += "`n---`n`n"
 $markdown += $OutputMarkdown
 
 if ($Script:Diagnostics.Count -gt 0) {
-    $OutputMarkdown += "## Diagnostics`n`n"
-    $OutputMarkdown += "| Timestamp | Level | Message |`n|---|---|---|`n"
+    $markdown += "## Diagnostics`n`n"
+    $markdown += "| Timestamp | Level | Message |`n|---|---|---|`n"
     foreach ($diag in $Script:Diagnostics) {
         $markdown += "| $($diag.Timestamp) | $($diag.Level) | $($diag.Message) |`n"
     }
 }
 
-Set-Content -Path $mdPath -Value $OutputMarkdown -Encoding UTF8
+Set-Content -Path $mdPath -Value $markdown -Encoding UTF8
 
-# Write-ProgressMessage "Reports generated successfully:"
 Write-Host "JSON Report: $jsonPath" -ForegroundColor Green
 Write-Host "Markdown Report: $mdPath" -ForegroundColor Green
 

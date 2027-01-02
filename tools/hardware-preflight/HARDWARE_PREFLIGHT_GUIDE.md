@@ -13,7 +13,7 @@ This guide provides step-by-step instructions for running the LinkDesk Hardware 
 - **Windows 11** on both laptops
 - **PowerShell 5.1+** (built into Windows 10/11)
 - **No external dependencies** or internet access required
-- **No administrator required** for basic collection (some commands may prompt for elevation)
+- **No administrator required** for basic collection (some commands may provide more data when run elevated)
 
 ---
 
@@ -28,7 +28,7 @@ cd D:\Projects\LinkDesk
 
 # Verify you're on the correct commit
 git log --oneline -1
-# Should show: 8701608 docs(linkdesk): finalize V3.7 validation readiness audit
+# Should show: 588b856 feat(linkdesk): add hardware preflight diagnostics toolkit (or later)
 ```
 
 ### 2. Prepare Both Laptops
@@ -51,7 +51,7 @@ git log --oneline -1
 
 ### On HP Victus 15 (Main / Keyboard & Mouse Source)
 
-1. **Open PowerShell as Administrator (Recommended)**
+1. **Open PowerShell** (Administrator recommended for complete data)
    - Right-click Start → "Windows Terminal (Admin)" or "PowerShell (Admin)"
    - Accept UAC prompt if prompted
 
@@ -67,7 +67,7 @@ git log --oneline -1
 
    **Expected Output:**
    ```
-   [HH:MM:SS] Starting LinkDesk Hardware Preflight Collection v1.0.0
+   [HH:MM:SS] Starting LinkDesk Hardware Preflight Collection v1.0.1
    [HH:MM:SS] Device Label: HP-Victus
    [HH:MM:SS] Collecting Operating System Information...
    [HH:MM:SS] Collecting CPU and Memory Information...
@@ -92,7 +92,7 @@ git log --oneline -1
 
 ### On Acer Swift Go 14 (Secondary)
 
-1. **Open PowerShell as Administrator**
+1. **Open PowerShell** (Administrator recommended for complete data)
    - Right-click Start → "Windows Terminal (Admin)" or "PowerShell (Admin)"
 
 2. **Navigate to Toolkit Directory**
@@ -121,7 +121,6 @@ git log --oneline -1
 | "Script execution disabled" | Run `Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process -Force` first |
 | "Access denied" on WMI/CIM | Run PowerShell as Administrator |
 | `netsh` commands fail | Ensure Wi-Fi adapter supports hosted networks; run as Admin |
-| `WFDOpenHandle` fails | Requires elevation; run PowerShell as Admin |
 | `Get-PnpDevice` fails | Run as Admin; ensure Bluetooth service is running |
 | Bluetooth adapter not found | Check Device Manager → Bluetooth; enable if disabled |
 
@@ -135,10 +134,10 @@ git log --oneline -1
 ### When to Run as Administrator
 
 Run as Administrator if you want complete data for:
-- `WFDOpenHandle` (Wi-Fi Direct)
-- `Get-PnpDevice` (Bluetooth radios)
 - `netsh wlan show wirelesscapabilities`
 - `netsh wlan show interfaces`
+- `Get-PnpDevice` (Bluetooth radios)
+- `Get-NetAdapterAdvancedProperty`
 
 ---
 
@@ -185,12 +184,11 @@ Open `LinkDesk_Hardware_Comparison.md` to review the comparison.
 | Category | What to Look For |
 |----------|------------------|
 | **Wi-Fi Adapters** | Same vendor/driver? Both support Wi-Fi Direct? |
-| **Bluetooth** | Both have adapters? Same SSP support? |
+| **Bluetooth** | Both have adapters? Services running? |
 | **Bluetooth RFCOMM** | Both report adapters? Services running? |
 | **Wi-Fi Direct** | Both report "Supported: Yes" in `netsh wlan show wirelesscapabilities`? |
 | **Mobile Hotspot** | Both can manually enable? |
 | **Ethernet** | Both have Ethernet ports? |
-| **Bluetooth RFCOMM** | Both report SSP pairing? RFCOMM service available? |
 | **Development Env** | Both have Rust, Node, Tauri CLI, Windows SDK? |
 
 ### Red Flags (⚠️ Blocking Issues)
@@ -214,7 +212,7 @@ Use `HARDWARE_PREFLIGHT_RESULTS_TEMPLATE.md` to record:
 2. **Acer Swift Go Results** - Paste key findings
 3. **Comparison Findings** - From `LinkDesk_Hardware_Comparison.md`
 4. **Unknown Capabilities** - List items marked UNKNOWN or REQUIRES_HARDWARE_VALIDATION
-3. **Hardware Validation Questions** - Questions for Test A/B execution
+5. **Hardware Validation Questions** - Questions for Test A/B execution
 
 ---
 
@@ -222,8 +220,8 @@ Use `HARDWARE_PREFLIGHT_RESULTS_TEMPLATE.md` to record:
 
 1. **Review Comparison Report** - Identify capability gaps
 2. **Document Unknowns** - List items requiring hardware validation
-2. **Schedule Hardware Tests** - Schedule Test A (Wi-Fi Direct) and Test B (Bluetooth RFCOMM)
-2. **Do NOT proceed to implementation** until both Test A and Test B pass on both laptops with internet disabled
+3. **Schedule Hardware Tests** - Schedule Test A (Wi-Fi Direct) and Test B (Bluetooth RFCOMM)
+4. **Do NOT proceed to implementation** until both Test A and Test B pass on both laptops with internet disabled
 
 ---
 

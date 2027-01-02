@@ -1,0 +1,327 @@
+{
+  "SchemaVersion": "1.0.0",
+  "ScriptVersion": "1.0.1",
+  "CollectionTimestamp": "2027-01-02T10:05:00-08:00",
+  "DeviceLabel": "Acer-Swift-Go",
+  "Os": {
+    "Edition": "Windows 11 Home",
+    "Version": "10.0.22631",
+    "BuildNumber": "22631",
+    "Architecture": "64-bit",
+    "BuildLab": "22631.1.amd64fre.ni_release.230506-1500",
+    "InstallDate": "2023-11-20T09:15:00-08:00",
+    "Manufacturer": "Acer",
+    "Model": "Swift Go 14 SFG14-71",
+    "SystemType": "x64-based PC",
+    "TotalPhysicalMemoryGB": 16
+  },
+  "CpuMemory": {
+    "Cpu": {
+      "Name": "Intel(R) Core(TM) i5-13500H",
+      "Manufacturer": "GenuineIntel",
+      "CoreCount": 12,
+      "LogicalProcessorCount": 16,
+      "MaxClockSpeedMHz": 4700,
+      "Architecture": "64",
+      "L2CacheSizeKB": 12288,
+      "L3CacheSizeKB": 18432,
+      "SocketCount": 1
+    },
+    "Memory": {
+      "TotalPhysicalMemoryGB": 16,
+      "ModuleCount": 2,
+      "Modules": [
+        {
+          "CapacityGB": 8,
+          "SpeedMHz": 5200,
+          "Manufacturer": "SK Hynix",
+          "PartNumber": "HMCG88AGBRA081N",
+          "FormFactor": 12
+        },
+        {
+          "CapacityGB": 8,
+          "SpeedMHz": 5200,
+          "Manufacturer": "SK Hynix",
+          "PartNumber": "HMCG88AGBRA081N",
+          "FormFactor": 12
+        }
+      ]
+    }
+  },
+  "Displays": [
+    {
+      "Name": "Intel Iris Xe Graphics",
+      "AdapterRAM": 4096,
+      "DriverVersion": "31.0.101.4953",
+      "DriverDate": "2023-12-20",
+      "VideoProcessor": "Intel Iris Xe",
+      "VideoModeDescription": "1920 x 1200 x 4294967296 colors",
+      "CurrentHorizontalResolution": 1920,
+      "CurrentVerticalResolution": 1200,
+      "CurrentRefreshRate": 60,
+      "CurrentBitsPerPixel": 32,
+      "AdapterDACType": "Internal",
+      "VideoArchitecture": 5,
+      "VideoMemoryType": 2,
+      "Type": "VideoController"
+    },
+    {
+      "DpiInfo": {
+        "LogicalDpi": 120,
+        "DpiScalingPercent": 125
+      },
+      "Type": "DpiInfo"
+    }
+  ],
+  "Wifi": {
+    "Adapters": [
+      {
+        "Name": "Wi-Fi",
+        "InterfaceDescription": "Intel Wi-Fi 6E AX211 160MHz",
+        "InterfaceGuid": "d4e5f6a7-b8c9-0123-defa-456789012345",
+        "Status": "Up",
+        "LinkSpeedMbps": "1200 Mbps",
+        "MediaConnectionState": "Connected"
+      }
+    ],
+    "DriverInfo": {
+      "Driver": "Intel Wi-Fi 6E AX211 160MHz",
+      "Version": "23.10.0.3",
+      "Date": "12/15/2023",
+      "Radio types supported": "802.11a 802.11b 802.11g 802.11n 802.11ac 802.11ax",
+      "Wi-Fi Direct Supported": "Yes"
+    },
+    "Interfaces": [
+      {
+        "Name": "Wi-Fi",
+        "Description": "Intel Wi-Fi 6E AX211 160MHz",
+        "State": "connected",
+        "SSID": "CollegeWiFi",
+        "BSSID": "11:22:33:44:55:66",
+        "Signal": "75%",
+        "Radio type": "802.11ax",
+        "Authentication": "WPA2-Personal",
+        "Cipher": "CCMP"
+      }
+    ],
+    "CurrentConnection": {
+      "SSID": "CollegeWiFi",
+      "Signal": "75%",
+      "Channel": "40",
+      "Radio type": "802.11ax",
+      "Authentication": "WPA2-Personal",
+      "Cipher": "CCMP"
+    },
+    "Capabilities": "Wi-Fi Direct Supported : Yes\nMiracast Supported : Yes\nWi-Fi Direct Services Supported : Yes",
+    "Profiles": [
+      "CollegeWiFi",
+      "OfficeNetwork"
+    ],
+    "AdvancedProperties": [
+      {
+        "AdapterName": "Wi-Fi",
+        "Capabilities": {
+          "802.11ax": {
+            "DisplayName": "802.11ax",
+            "DisplayValue": "Enabled",
+            "RegistryKeyword": "VhtEnable",
+            "RegistryValue": 1,
+            "ValidDisplayValues": [
+              "Enabled",
+              "Disabled"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "Bluetooth": {
+    "Adapters": [
+      {
+        "Name": "Intel Wireless Bluetooth",
+        "DeviceID": "USB\\VID_8087&PID_0032\\5&2b3c4d5e&0&3",
+        "Status": "OK",
+        "ClassGuid": "{e0cbf06c-cd8b-4647-b8a4-2c0a3b6e8e3d}",
+        "Manufacturer": "Intel Corporation",
+        "Description": "Intel Wireless Bluetooth"
+      }
+    ],
+    "Radios": [
+      {
+        "InstanceId": "USB\\VID_8087&PID_0032\\5&2b3c4d5e&0&3",
+        "FriendlyName": "Intel Wireless Bluetooth",
+        "Status": "OK",
+        "Class": "Bluetooth",
+        "Manufacturer": "Intel Corporation",
+        "LocationPaths": "PCIROOT(0)#PCI(1400)#USBROOT(0)#USB(1-8)"
+      }
+    ],
+    "ServiceStatus": {
+      "Name": "bthserv",
+      "DisplayName": "Bluetooth Support Service",
+      "Status": "Running",
+      "StartType": "Manual"
+    },
+    "SupportService": {
+      "Name": "btwdins",
+      "DisplayName": "Bluetooth Support Service",
+      "Status": "Stopped",
+      "StartType": "Manual"
+    },
+    "IsEnabled": true
+  },
+  "Network": {
+    "Interfaces": [
+      {
+        "Name": "Wi-Fi",
+        "InterfaceDescription": "Intel Wi-Fi 6E AX211 160MHz",
+        "InterfaceGuid": "d4e5f6a7-b8c9-0123-defa-456789012345",
+        "Status": "Up",
+        "LinkSpeedMbps": "1200 Mbps",
+        "MediaType": "Wireless",
+        "PhysicalMediaType": "802.11",
+        "IfIndex": "10",
+        "Virtual": "False",
+        "IPv4Addresses": [
+          {
+            "IPAddress": "192.168.1.106",
+            "PrefixLength": 24
+          }
+        ],
+        "IPv6Addresses": [
+          {
+            "IPAddress": "fe80::b2c3:d4e5:f6a7:b8c9",
+            "PrefixLength": 64
+          }
+        ],
+        "DnsServers": [
+          "192.168.1.1",
+          "1.1.1.1"
+        ],
+        "DefaultGateway": [
+          "192.168.1.1"
+        ]
+      },
+      {
+        "Name": "Ethernet",
+        "InterfaceDescription": "Realtek USB GbE Family Controller",
+        "InterfaceGuid": "e5f6a7b8-c9d0-1234-efab-567890123456",
+        "Status": "Disconnected",
+        "LinkSpeedMbps": "1 Gbps",
+        "MediaType": "Ethernet",
+        "PhysicalMediaType": "Ethernet",
+        "IfIndex": "12",
+        "Virtual": "False",
+        "IPv4Addresses": [],
+        "IPv6Addresses": [],
+        "DnsServers": [],
+        "DefaultGateway": []
+      }
+    ],
+    "ConnectionProfiles": [
+      {
+        "Name": "CollegeWiFi",
+        "InterfaceAlias": "Wi-Fi",
+        "NetworkCategory": "Public",
+        "IPv4Connectivity": "Internet",
+        "IPv6Connectivity": "NoTraffic",
+        "NetworkAuthenticationType": "WPA2"
+      }
+    ]
+  },
+  "Firewall": {
+    "Profiles": [
+      {
+        "Name": "Domain",
+        "Enabled": true,
+        "DefaultInboundAction": "Block",
+        "DefaultOutboundAction": "Allow",
+        "NotifyOnListen": true,
+        "AllowUnicastResponseToMulticast": true
+      },
+      {
+        "Name": "Private",
+        "Enabled": true,
+        "DefaultInboundAction": "Block",
+        "DefaultOutboundAction": "Allow",
+        "NotifyOnListen": true,
+        "AllowUnicastResponseToMulticast": true
+      },
+      {
+        "Name": "Public",
+        "Enabled": true,
+        "DefaultInboundAction": "Block",
+        "DefaultOutboundAction": "Allow",
+        "NotifyOnListen": true,
+        "AllowUnicastResponseToMulticast": true
+      }
+    ]
+  },
+  "DevelopmentEnvironment": {
+    "Git": {
+      "Version": "git version 2.43.0.windows.1",
+      "UserName": "vivekray"
+    },
+    "Rust": {
+      "RustcVersion": "rustc 1.75.0 (82e1608df 2023-12-21)",
+      "CargoVersion": "cargo 1.75.0 (1d8b05cdd 2023-11-20)"
+    },
+    "Node": {
+      "Version": "v20.10.0",
+      "NpmVersion": "10.2.3"
+    },
+    "WindowsSDK": {
+      "KitsRoot": "C:\\Program Files (x86)\\Windows Kits\\10\\",
+      "Versions": [
+        "10.0.22621.0"
+      ]
+    },
+    "VisualStudio": null,
+    "WebView2": {
+      "Version": "120.0.2210.144"
+    },
+    "TauriCLI": {
+      "Version": "tauri-cli 2.0.0"
+    }
+  },
+  "PreliminaryAssessment": {
+    "WifiLan": {
+      "Status": "DETECTED",
+      "Details": [
+        "Wi-Fi adapters detected: 1"
+      ]
+    },
+    "ManualIp": {
+      "Status": "DETECTED",
+      "Details": [
+        "Manual IP entry is always available as fallback"
+      ]
+    },
+    "Bluetooth": {
+      "Status": "DETECTED",
+      "Details": [
+        "Bluetooth hardware detected"
+      ]
+    },
+    "WifiDirect": {
+      "Status": "DETECTED",
+      "Details": [
+        "Wi-Fi Direct supported per netsh wirelesscapabilities"
+      ]
+    },
+    "MobileHotspot": {
+      "Status": "DETECTED",
+      "Details": [
+        "Manual Mobile Hotspot activation available via Windows Settings. Programmatic control requires wiFiControl restricted capability (MSIX)."
+      ]
+    },
+    "Ethernet": {
+      "Status": "DETECTED",
+      "Details": [
+        "Ethernet adapter(s) detected: 1"
+      ]
+    },
+    "MissingDrivers": []
+  },
+  "Diagnostics": []
+}

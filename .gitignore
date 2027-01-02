@@ -2,12 +2,10 @@
 
 # Generated preflight reports (excluded from version control)
 tools/hardware-preflight/reports/
-*.json
-*.md
-!docs/
-!tools/hardware-preflight/*.md
-!tools/hardware-preflight/*.ps1
-!tools/hardware-preflight/schemas/
+tools/hardware-preflight/LinkDesk_Preflight_*.json
+tools/hardware-preflight/LinkDesk_Preflight_*.md
+tools/hardware-preflight/LinkDesk_Hardware_Comparison.md
+tools/hardware-preflight/test-fixtures/LinkDesk_Hardware_Comparison_*.md
 
 # Build outputs
 target/

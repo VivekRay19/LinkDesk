@@ -1,0 +1,433 @@
+{
+  "$schema": "http://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VivekRay19/LinkDesk/schemas/linkdesk-preflight.schema.json",
+  "title": "LinkDesk Hardware Preflight Report Schema",
+  "version": "1.0.0",
+  "type": "object",
+  "required": ["SchemaVersion", "ScriptVersion", "CollectionTimestamp", "DeviceLabel", "Os", "CpuMemory", "Displays", "Wifi", "Bluetooth", "Network", "Firewall", "DevelopmentEnvironment", "PreliminaryAssessment", "Diagnostics"],
+  "properties": {
+    "SchemaVersion": {
+      "type": "string",
+      "description": "Schema version of this report format",
+      "const": "1.0.0"
+    },
+    "ScriptVersion": {
+      "type": "string",
+      "description": "Version of the collection script"
+    },
+    "CollectionTimestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp with timezone when collection occurred"
+    },
+    "DeviceLabel": {
+      "type": "string",
+      "description": "User-provided label for the device (e.g., 'HP-Victus', 'Acer-Swift-Go')",
+      "pattern": "^[a-zA-Z0-9_-]+$"
+    },
+    "Os": {
+      "type": "object",
+      "required": ["Edition", "Version", "BuildNumber", "Architecture", "Manufacturer", "Model", "TotalPhysicalMemoryGB"],
+      "properties": {
+        "Edition": { "type": ["string", "null"] },
+        "Version": { "type": ["string", "null"] },
+        "BuildNumber": { "type": ["string", "null"] },
+        "Architecture": { "type": ["string", "null"] },
+        "BuildLab": { "type": ["string", "null"] },
+        "InstallDate": { "type": ["string", "null"], "format": "date-time" },
+        "Manufacturer": { "type": ["string", "null"] },
+        "Model": { "type": ["string", "null"] },
+        "SystemType": { "type": ["string", "null"] },
+        "TotalPhysicalMemoryGB": { "type": ["number", "null"], "minimum": 0 }
+      },
+      "additionalProperties": true
+    },
+    "CpuMemory": {
+      "type": "object",
+      "required": ["Cpu", "Memory"],
+      "properties": {
+        "Cpu": {
+          "type": "object",
+          "required": ["Name", "CoreCount", "LogicalProcessorCount"],
+          "properties": {
+            "Name": { "type": ["string", "null"] },
+            "Manufacturer": { "type": ["string", "null"] },
+            "CoreCount": { "type": ["integer", "null"], "minimum": 0 },
+            "LogicalProcessorCount": { "type": ["integer", "null"], "minimum": 0 },
+            "MaxClockSpeedMHz": { "type": ["integer", "null"], "minimum": 0 },
+            "Architecture": { "type": ["string", "null"] },
+            "L2CacheSizeKB": { "type": ["integer", "null"], "minimum": 0 },
+            "L3CacheSizeKB": { "type": ["integer", "null"], "minimum": 0 },
+            "SocketCount": { "type": ["integer", "null"], "minimum": 1 }
+          }
+        },
+        "Memory": {
+          "type": "object",
+          "required": ["TotalPhysicalMemoryGB", "ModuleCount", "Modules"],
+          "properties": {
+            "TotalPhysicalMemoryGB": { "type": ["number", "null"], "minimum": 0 },
+            "ModuleCount": { "type": "integer", "minimum": 0 },
+            "Modules": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "CapacityGB": { "type": ["number", "null"], "minimum": 0 },
+                  "SpeedMHz": { "type": ["integer", "null"], "minimum": 0 },
+                  "Manufacturer": { "type": ["string", "null"] },
+                  "PartNumber": { "type": ["string", "null"] },
+                  "FormFactor": { "type": ["string", "null"] }
+                },
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "Displays": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "Name": { "type": ["string", "null"] },
+          "AdapterRAM": { "type": ["integer", "null"], "minimum": 0 },
+          "DriverVersion": { "type": ["string", "null"] },
+          "DriverDate": { "type": ["string", "null"] },
+          "VideoProcessor": { "type": ["string", "null"] },
+          "VideoModeDescription": { "type": ["string", "null"] },
+          "CurrentHorizontalResolution": { "type": ["integer", "null"] },
+          "CurrentVerticalResolution": { "type": ["integer", "null"] },
+          "CurrentRefreshRate": { "type": ["integer", "null"] },
+          "CurrentBitsPerPixel": { "type": ["integer", "null"] },
+          "AdapterDACType": { "type": ["string", "null"] },
+          "VideoArchitecture": { "type": ["string", "null"] },
+          "VideoMemoryType": { "type": ["string", "null"] },
+          "ScreenWidth": { "type": ["integer", "null"] },
+          "ScreenHeight": { "type": ["integer", "null"] },
+          "DeviceID": { "type": ["string", "null"] },
+          "PNPDeviceID": { "type": ["string", "null"] },
+          "Availability": { "type": ["string", "null"] },
+          "Type": { "type": "string" },
+          "DpiInfo": {
+            "type": "object",
+            "properties": {
+              "LogicalDpi": { "type": ["integer", "null"] },
+              "DpiScalingPercent": { "type": ["integer", "null"] }
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "Wifi": {
+      "type": "object",
+      "properties": {
+        "Adapters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "Name": { "type": ["string", "null"] },
+              "InterfaceDescription": { "type": ["string", "null"] },
+              "InterfaceGuid": { "type": ["string", "null"] },
+              "Status": { "type": ["string", "null"] },
+              "LinkSpeedMbps": { "type": ["string", "null"] },
+              "MediaConnectionState": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "DriverInfo": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "Interfaces": {
+          "type": "array",
+          "items": { "type": "object" }
+        },
+        "CurrentConnection": {
+          "type": "object"
+        },
+        "Capabilities": {
+          "type": ["object", "string", "null"]
+        },
+        "Profiles": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "AdvancedProperties": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "AdapterName": { "type": "string" },
+              "Capabilities": { "type": "object", "additionalProperties": true }
+            }
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "Bluetooth": {
+      "type": "object",
+      "properties": {
+        "Adapters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "Name": { "type": ["string", "null"] },
+              "DeviceID": { "type": ["string", "null"] },
+              "Status": { "type": ["string", "null"] },
+              "ClassGuid": { "type": ["string", "null"] },
+              "Manufacturer": { "type": ["string", "null"] },
+              "Description": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "Radios": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "InstanceId": { "type": ["string", "null"] },
+              "FriendlyName": { "type": ["string", "null"] },
+              "Status": { "type": ["string", "null"] },
+              "Class": { "type": ["string", "null"] },
+              "Manufacturer": { "type": ["string", "null"] },
+              "LocationPaths": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "ServiceStatus": {
+          "type": "object",
+          "properties": {
+            "Name": { "type": "string" },
+            "DisplayName": { "type": "string" },
+            "Status": { "type": "string" },
+            "StartType": { "type": "string" }
+          }
+        },
+        "SupportService": {
+          "type": "object",
+          "properties": {
+            "Name": { "type": "string" },
+            "DisplayName": { "type": "string" },
+            "Status": { "type": "string" },
+            "StartType": { "type": "string" }
+          }
+        },
+        "IsEnabled": { "type": "boolean" }
+      },
+      "additionalProperties": true
+    },
+    "Network": {
+      "type": "object",
+      "properties": {
+        "Interfaces": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "Name": { "type": ["string", "null"] },
+              "InterfaceDescription": { "type": ["string", "null"] },
+              "InterfaceGuid": { "type": ["string", "null"] },
+              "Status": { "type": ["string", "null"] },
+              "LinkSpeedMbps": { "type": ["string", "null"] },
+              "MediaType": { "type": ["string", "null"] },
+              "PhysicalMediaType": { "type": ["string", "null"] },
+              "IfIndex": { "type": ["string", "null"] },
+              "Virtual": { "type": ["string", "null"] },
+              "IPv4Addresses": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "IPAddress": { "type": "string" },
+                    "PrefixLength": { "type": "integer" }
+                  }
+                }
+              },
+              "IPv6Addresses": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "IPAddress": { "type": "string" },
+                    "PrefixLength": { "type": "integer" }
+                  }
+                }
+              },
+              "DnsServers": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "DefaultGateway": {
+                "type": "array",
+                "items": { "type": "string" }
+              }
+            }
+          }
+        },
+        "ConnectionProfiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "Name": { "type": ["string", "null"] },
+              "InterfaceAlias": { "type": ["string", "null"] },
+              "NetworkCategory": { "type": ["string", "null"] },
+              "IPv4Connectivity": { "type": ["string", "null"] },
+              "IPv6Connectivity": { "type": ["string", "null"] },
+              "NetworkAuthenticationType": { "type": ["string", "null"] }
+            }
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "Firewall": {
+      "type": "object",
+      "properties": {
+        "Profiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "Name": { "type": "string" },
+              "Enabled": { "type": "boolean" },
+              "DefaultInboundAction": { "type": ["string", "null"] },
+              "DefaultOutboundAction": { "type": ["string", "null"] },
+              "NotifyOnListen": { "type": ["boolean", "null"] },
+              "AllowUnicastResponseToMulticast": { "type": ["boolean", "null"] }
+            }
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "DevelopmentEnvironment": {
+      "type": "object",
+      "properties": {
+        "Git": {
+          "type": "object",
+          "properties": {
+            "Version": { "type": ["string", "null"] },
+            "UserName": { "type": ["string", "null"] }
+          }
+        },
+        "Rust": {
+          "type": "object",
+          "properties": {
+            "RustcVersion": { "type": ["string", "null"] },
+            "CargoVersion": { "type": ["string", "null"] }
+          }
+        },
+        "Node": {
+          "type": "object",
+          "properties": {
+            "Version": { "type": ["string", "null"] },
+            "NpmVersion": { "type": ["string", "null"] }
+          }
+        },
+        "WindowsSDK": {
+          "type": "object",
+          "properties": {
+            "KitsRoot": { "type": ["string", "null"] },
+            "Versions": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          }
+        },
+        "VisualStudio": { "type": ["string", "null"] },
+        "WebView2": {
+          "type": "object",
+          "properties": {
+            "Version": { "type": ["string", "null"] }
+          }
+        },
+        "TauriCLI": {
+          "type": "object",
+          "properties": {
+            "Version": { "type": ["string", "null"] }
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "PreliminaryAssessment": {
+      "type": "object",
+      "properties": {
+        "WifiLan": {
+          "type": "object",
+          "required": ["Status", "Details"],
+          "properties": {
+            "Status": { "enum": ["DETECTED", "NOT_DETECTED", "UNKNOWN", "REQUIRES_HARDWARE_VALIDATION"] },
+            "Details": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "ManualIp": {
+          "type": "object",
+          "required": ["Status", "Details"],
+          "properties": {
+            "Status": { "enum": ["DETECTED", "NOT_DETECTED", "UNKNOWN", "REQUIRES_HARDWARE_VALIDATION"] },
+            "Details": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "Bluetooth": {
+          "type": "object",
+          "required": ["Status", "Details"],
+          "properties": {
+            "Status": { "enum": ["DETECTED", "NOT_DETECTED", "UNKNOWN", "REQUIRES_HARDWARE_VALIDATION"] },
+            "Details": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "WifiDirect": {
+          "type": "object",
+          "required": ["Status", "Details"],
+          "properties": {
+            "Status": { "enum": ["DETECTED", "NOT_DETECTED", "UNKNOWN", "REQUIRES_HARDWARE_VALIDATION"] },
+            "Details": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "MobileHotspot": {
+          "type": "object",
+          "required": ["Status", "Details"],
+          "properties": {
+            "Status": { "enum": ["DETECTED", "NOT_DETECTED", "UNKNOWN", "REQUIRES_HARDWARE_VALIDATION"] },
+            "Details": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "Ethernet": {
+          "type": "object",
+          "required": ["Status", "Details"],
+          "properties": {
+            "Status": { "enum": ["DETECTED", "NOT_DETECTED", "UNKNOWN", "REQUIRES_HARDWARE_VALIDATION"] },
+            "Details": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "MissingDrivers": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "required": ["WifiLan", "ManualIp", "Bluetooth", "WifiDirect", "MobileHotspot", "Ethernet", "MissingDrivers"],
+      "additionalProperties": false
+    },
+    "Diagnostics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["Timestamp", "Level", "Message"],
+        "properties": {
+          "Timestamp": { "type": "string", "format": "date-time" },
+          "Level": { "enum": ["Info", "Warning", "Error"] },
+          "Message": { "type": "string" }
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,12 @@
+{
+  "SchemaVersion": "1.0.0",
+  "ScriptVersion": "1.0.1",
+  "CollectionTimestamp": "2027-01-02T10:00:00-08:00",
+  "DeviceLabel": "Test",
+  "Os": {
+    "Edition": "Windows 11",
+    "Version": "10.0.22631",
+    "BuildNumber": "22631",
+    "Architecture": "64-bit"
+  }
+  // Missing closing brace and other required fields
